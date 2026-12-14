@@ -26,6 +26,9 @@ abstract class AppFeature {
   /// 模块下的tab入口
   List<AppTabEntry> get tabs => const [];
 
+  /// 无底部 Tab 时指定认证后的首页，目标对应当前 Feature 注册的静态页面。
+  AppRouteTarget? get authenticatedHomeTarget => null;
+
   /// 模块允许由 App 外部入口打开的路由。
   List<AppExternalRoute> get externalRoutes => const [];
 

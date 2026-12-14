@@ -1,8 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/router/router.dart';
 import '../../shared/services/auth/auth.dart';
 
 enum AppBootstrapTarget { root, login }
+
+final authenticatedHomeTargetProvider = Provider<AppRouteTarget>((ref) {
+  throw StateError(
+    'Call createAppRouterOverrides() to provide the home target.',
+  );
+});
 
 /// App bootstrap 是否已完成。
 final appBootstrapCompletedProvider = StateProvider<bool>((ref) => false);

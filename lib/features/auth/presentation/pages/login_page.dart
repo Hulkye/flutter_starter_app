@@ -1,3 +1,4 @@
+import 'package:flutter_starter_app/app/host/app_bootstrap_coordinator.dart';
 import 'package:flutter_starter_app/header.dart';
 import 'package:flutter_starter_app/app/navigation/pending_navigation_coordinator.dart';
 
@@ -169,7 +170,7 @@ final class _LoginPageLogic extends PageLogic {
         .read(appRouterProvider)
         .replaceAll(
           redirectLocation == null
-              ? const RootTarget()
+              ? ref.read(authenticatedHomeTargetProvider)
               : AppRouteTargetValue(location: redirectLocation!),
         );
   }

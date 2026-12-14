@@ -7,7 +7,6 @@ import '../../core/router/export.dart';
 import '../capabilities/app_capability_registry.dart';
 import '../../features/auth/presentation/auth_routes.dart';
 import 'app_lifecycle_coordinator.dart';
-import '../navigation/shell/root_shell_route.dart';
 import '../navigation/splash/splash_route.dart';
 import '../navigation/pending_navigation_coordinator.dart';
 import 'app_bootstrap_coordinator.dart';
@@ -59,7 +58,7 @@ class _AppHostState extends ConsumerState<AppHost> {
     if (!mounted) return;
 
     final routeTarget = switch (target) {
-      AppBootstrapTarget.root => const RootTarget(),
+      AppBootstrapTarget.root => ref.read(authenticatedHomeTargetProvider),
       AppBootstrapTarget.login => const LoginTarget(),
     };
     ref.read(appBootstrapCompletedProvider.notifier).state = true;

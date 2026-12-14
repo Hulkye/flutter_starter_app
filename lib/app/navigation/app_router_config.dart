@@ -34,9 +34,44 @@ AppRouterDefinition createAppRouterConfig(AppFeatureRegistry featureRegistry) {
   );
 }
 
+AppRouteTarget _resolveAuthenticatedHome(AppFeatureRegistry registry) {
+  if (registry.tabs.isNotEmpty) return const RootTarget();
+
+  final homes = {
+    for (final feature in registry.features)
+      feature: ?feature.authenticatedHomeTarget,
+  };
+  if (homes.isEmpty && registry.routesByPath.containsKey(RootRoute.pathValue)) {
+    return const RootTarget();
+  }
+  if (homes.length != 1) {
+    throw StateError(
+      'Without tabs, register a / page or specify one authenticatedHomeTarget. '
+      'Found ${homes.length} in ${registry.environment.name}.',
+    );
+  }
+
+  final home = homes.entries.single;
+  final location = readInternalRedirect(home.value.location);
+  final path = location == null ? null : Uri.parse(location).path;
+  if (path == null ||
+      path == LoginRoute.pathValue ||
+      path == const SplashRoute().path ||
+      path.contains('/:') ||
+      !home.key.routes.any((route) => route.path == path)) {
+    throw StateError(
+      'Feature "${home.key.key}" must register a static home page for '
+      'authenticatedHomeTarget "${home.value.location}".',
+    );
+  }
+  return home.value;
+}
+
 /// App 路由配置的 Provider 覆盖项。
 List<Override> createAppRouterOverrides(AppFeatureRegistry featureRegistry) {
+  final home = _resolveAuthenticatedHome(featureRegistry);
   return <Override>[
+    authenticatedHomeTargetProvider.overrideWithValue(home),
     ...createRouterRuntimeOverrides(),
     appRouterDefinitionProvider.overrideWith(
       (ref) => createAppRouterConfig(featureRegistry),
@@ -51,7 +86,10 @@ List<Override> createAppRouterOverrides(AppFeatureRegistry featureRegistry) {
 
       final authenticated = ref.watch(authSessionProvider)?.isValid == true;
       final guardChain = AppRouteGuardChain([
-        _AuthenticationRouteGuard(authenticated: authenticated),
+        _AuthenticationRouteGuard(
+          authenticated: authenticated,
+          authenticatedHomeTarget: ref.watch(authenticatedHomeTargetProvider),
+        ),
         ...featureRegistry.guards,
       ]);
       return guardChain.evaluate;
@@ -60,16 +98,20 @@ List<Override> createAppRouterOverrides(AppFeatureRegistry featureRegistry) {
 }
 
 final class _AuthenticationRouteGuard implements AppRouteGuard {
-  const _AuthenticationRouteGuard({required this.authenticated});
+  const _AuthenticationRouteGuard({
+    required this.authenticated,
+    required this.authenticatedHomeTarget,
+  });
 
   final bool authenticated;
+  final AppRouteTarget authenticatedHomeTarget;
 
   @override
   RouteAccessDecision evaluate(AppRouteRequest request) {
     if (authenticated) {
       return AllowRoute(
         redirects: <String, AppRouteTarget>{
-          const LoginTarget().location: const RootTarget(),
+          const LoginTarget().location: authenticatedHomeTarget,
         },
       );
     }

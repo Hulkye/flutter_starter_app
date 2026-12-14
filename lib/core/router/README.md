@@ -541,7 +541,7 @@ lib/app/navigation/
 
 - 有 Tab 时，`/` 由 `RootRoute` 重定向到默认 Feature Tab。
 - `RootShellRoute` 从当前环境 `AppFeatureRegistry.tabs` 自动装配底部 Tab 分支。
-- 没有 Tab 时，不注册 `RootRoute` 和 `RootShellRoute`，避免 `/` 自重定向；模板使用者应提供明确的首页路由或自定义启动后的目标页。
+- 没有 Tab 时，不注册 `RootRoute` 和 `RootShellRoute`。首页配置见[模板使用说明](../../../docs/template_usage.md)。
 - `app_router_config.dart` 负责把 Splash、Root/Shell、Feature 路由与 App 公共路由组合成 `AppRouterDefinition`。
 - GoRouter 的 `StatefulShellRoute` 只存在于 `route_transform.dart`，不会暴露给业务 Feature。
 
@@ -611,7 +611,7 @@ List<AppRoutePolicy> get routePolicies => const [
 
 公开路由按 `path` 模板精确比较。例如 `path = '/article/:id'` 时，实际访问 `/article/42` 的匹配模板仍是 `/article/:id`，会被识别为公开路由。
 
-模板在存在底部 Tab 时保留根路径 `/` 作为重定向入口，但未登录访问 `/` 时会先进入登录页。无 Tab 时不会创建 Root redirect，需要由业务显式提供首页路由或自定义启动后的目标页。
+有底部 Tab 时，根路径 `/` 重定向到首个 Tab，未登录访问 `/` 时会先进入登录页。无 Tab 时，App 组合层优先使用唯一的 `AppFeature.authenticatedHomeTarget`，没有声明时要求已注册普通 `/` 页面。启动恢复、登录成功后的默认跳转和认证守卫共用 `authenticatedHomeTargetProvider`。
 
 ### 登录后的目标页
 

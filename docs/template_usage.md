@@ -481,7 +481,14 @@ const List<AppFeature> appFeatures = [
 export 'order/presentation/order_routes.dart';
 ```
 
-如果项目删除所有底部 Tab，模板不会创建 `/` 的 Root redirect 和 Shell；此时需要保留一个明确首页路由，或在 App 启动跳转逻辑中指定登录后的目标页。
+移除所有底部 Tab 后，模板不会创建 Root redirect 和 Shell。如果已有普通页面注册在 `/`，可以直接用它作为首页。要使用其他路径，在当前环境启用的一个 Feature 中声明 `authenticatedHomeTarget`。例如，保留 `TodoRoute` 并移除所有 Tab 后，可以在 `TodoFeature` 中指定 Todo 首页。
+
+```dart
+@override
+AppRouteTarget get authenticatedHomeTarget => const TodoTarget();
+```
+
+显式声明优先于普通 `/` 页面。目标必须指向该 Feature 已注册的静态页面，不能是登录页或启动页。无 Tab 时，缺少首页、多个 Feature 同时声明首页或目标无效都会在路由装配时抛出 `StateError`。有 Tab 时仍通过 `/` 跳转到第一个 Tab。
 
 ### 4. 在页面中导航
 
