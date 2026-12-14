@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_starter_app/app/host/app_bootstrap_coordinator.dart';
+import 'package:flutter_starter_app/app/navigation/shell/root_shell_route.dart';
 import 'package:flutter_starter_app/shared/localization/localization.dart';
 import 'package:flutter_starter_app/core/router/router.dart';
 import 'package:flutter_starter_app/core/router/integrations/riverpod/router.dart';
@@ -58,6 +60,7 @@ Future<void> _pumpLoginPage(
     ProviderScope(
       overrides: [
         appRouterProvider.overrideWith((ref) => navigator),
+        authenticatedHomeTargetProvider.overrideWithValue(const RootTarget()),
         authSessionProvider.overrideWith(() => _TestAuthSessionNotifier(null)),
         authRepositoryProvider.overrideWith(
           (ref) => const _SuccessfulAuthRepository(),
