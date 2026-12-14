@@ -9,7 +9,9 @@ void main() {
   group('AppThemeModeNotifier', () {
     test('restores stored theme mode from prefs storage', () async {
       final container = createTestContainer(
-        overrides: [await createTestPrefsOverride({'app_theme_mode': 1})],
+        overrides: [
+          await createTestPrefsOverride({'app_theme_mode': 1}),
+        ],
       );
 
       expect(container.read(appThemeModeProvider), AppThemeMode.dark);
