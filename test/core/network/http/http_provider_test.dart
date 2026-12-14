@@ -1,17 +1,13 @@
 import 'package:flutter_starter_app/core/config/env_config.dart';
 import 'package:flutter_starter_app/core/network/http/http_provider.dart';
 import 'package:flutter_starter_app/core/network/http/http_auth_session.dart';
-import 'package:flutter_starter_app/core/storage/storage_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/provider_container.dart';
 
 void main() {
   group('httpConfigProvider auth integration', () {
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({'app_locale_code': 'en'});
-      await prefsStorage.init();
+    setUp(() {
       appConfig = const EnvConfig(envTag: EnvTag.sit);
     });
 

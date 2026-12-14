@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_starter_app/app/preferences/locale_preference.dart';
-import 'package:flutter_starter_app/core/storage/storage_provider.dart';
 import 'package:flutter_starter_app/features/auth/domain/exceptions/auth_exception.dart';
 import 'package:flutter_starter_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_starter_app/features/auth/presentation/viewmodels/auth_viewmodel.dart';
@@ -8,17 +7,11 @@ import 'package:flutter_starter_app/shared/services/auth/auth_provider.dart';
 import 'package:flutter_starter_app/shared/services/auth/auth_session.dart';
 import 'package:flutter_starter_app/shared/localization/localization.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/provider_container.dart';
 
 void main() {
   group('AuthViewModel', () {
-    setUp(() async {
-      SharedPreferences.setMockInitialValues({});
-      await prefsStorage.init();
-    });
-
     test(
       'maps rejected auth exception to localized fallback message',
       () async {

@@ -20,8 +20,7 @@
 /// unawaited(ref.read(prefsStorageProvider).setInt('theme_mode', 1));
 ///
 /// // 安全存储（异步读）
-/// final token = await (ref.read(secureStorageProvider) as SecureStorage)
-///     .readString('access_token');
+/// final value = await ref.read(secureStorageProvider).readString('private_value');
 /// ```
 library;
 

@@ -12,9 +12,6 @@
 /// ## 使用
 ///
 /// ```dart
-/// // 启动恢复
-/// await authStore.init();
-///
 /// // UI 响应式
 /// ref.watch(authSessionProvider);
 ///

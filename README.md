@@ -583,6 +583,10 @@ ref.read(appLocaleProvider.notifier).setLocale(AppLocale.zh);
 | `PrefsStorage` | SharedPreferences | 主题、语言、普通偏好 |
 | `SecureStorage` | FlutterSecureStorage | Token、登录态、敏感凭证 |
 
+`Application.bootstrap()` 每次启动创建普通存储和安全存储，使用同一个安全存储实例构造 `AuthStore` 并恢复会话。`AppProviderComposer` 将结果通过 `prefsStorageProvider`、`secureStorageProvider` 和 `authStoreProvider` 注入根 `ProviderScope`。
+
+测试可按需覆盖对应的 Provider。`AuthStore` 在启动时已绑定安全存储，单独覆盖 `secureStorageProvider` 不会改变已有会话后端。测试会话持久化时，需用测试存储构造并初始化 `AuthStore`，再覆盖 `authStoreProvider`。
+
 业务代码通过统一抽象访问存储，便于测试和替换实现。
 
 ### 🧱 通用组件

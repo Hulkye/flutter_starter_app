@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'auth_store.dart';
 import 'auth_session.dart';
 
+final authStoreProvider = Provider<AuthStore>((ref) {
+  throw StateError('Override authStoreProvider with an initialized AuthStore.');
+});
+
 /// 认证会话 Provider（响应式）。
 ///
 /// Widget 中通过 `ref.watch(authSessionProvider)` 监听登录状态。
@@ -12,17 +16,17 @@ final authSessionProvider = NotifierProvider<AuthSessionNotifier, AuthSession?>(
 
 class AuthSessionNotifier extends Notifier<AuthSession?> {
   @override
-  AuthSession? build() => authStore.current;
+  AuthSession? build() => ref.watch(authStoreProvider).current;
 
   /// 登录成功后保存会话。
   Future<void> setSession(AuthSession session) async {
-    await authStore.setSession(session);
+    await ref.read(authStoreProvider).setSession(session);
     state = session;
   }
 
   /// 登出。
   Future<void> clear() async {
-    await authStore.clear();
+    await ref.read(authStoreProvider).clear();
     state = null;
   }
 

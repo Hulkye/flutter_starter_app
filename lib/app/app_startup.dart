@@ -6,6 +6,7 @@ import 'package:flutter_starter_app/core/config/env_config.dart';
 import 'package:flutter_starter_app/core/feature/app_feature_registry.dart';
 import 'package:flutter_starter_app/core/network/http/http.dart';
 import 'package:flutter_starter_app/core/router/export.dart';
+import 'package:flutter_starter_app/core/storage/storage.dart';
 import 'package:flutter_starter_app/features/auth/presentation/auth_routes.dart';
 import 'package:flutter_starter_app/features/features.dart';
 import 'package:flutter_starter_app/integrations/deep_link_host/deep_link_app_capability.dart';
@@ -75,6 +76,12 @@ final class AppCapabilityComposer {
   }
 }
 
+typedef AppStorage = ({
+  StorageService prefs,
+  SecureStorage secure,
+  AuthStore auth,
+});
+
 /// 汇聚根 [ProviderScope] 使用的全部 Provider overrides。
 ///
 /// 该阶段只负责依赖装配，不读取业务状态，也不启动 Widget 树；override 的
@@ -87,8 +94,15 @@ final class AppProviderComposer {
   final AppCapabilityComposer capabilityComposer;
 
   /// 按 App 约定的顺序组合当前环境的全部 overrides。
-  List<Override> compose(EnvConfig config, AppFeatureRegistry featureRegistry) {
+  List<Override> compose(
+    EnvConfig config,
+    AppFeatureRegistry featureRegistry, {
+    required AppStorage storage,
+  }) {
     return <Override>[
+      prefsStorageProvider.overrideWithValue(storage.prefs),
+      secureStorageProvider.overrideWithValue(storage.secure),
+      authStoreProvider.overrideWithValue(storage.auth),
       ...featureRegistry.providerOverrides,
       appLightThemeExtensionsProvider.overrideWithValue(
         featureRegistry.lightThemeExtensions,

@@ -3,7 +3,6 @@ import 'package:flutter_starter_app/core/config/env_config.dart';
 import 'package:flutter_starter_app/app/navigation/app_router_config.dart';
 import 'package:flutter_starter_app/app/providers/localization_delegates_provider.dart';
 import 'package:flutter_starter_app/app/providers/theme_extensions_provider.dart';
-import 'package:flutter_starter_app/core/storage/storage_provider.dart';
 import 'package:flutter_starter_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:flutter_starter_app/features/features.dart';
 import 'package:flutter_starter_app/shared/services/auth/auth_provider.dart';
@@ -11,7 +10,8 @@ import 'package:flutter_starter_app/shared/services/auth/auth_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers/provider_container.dart';
 
 /// 在测试环境中反复 pump 以达到指定时长（毫秒）。
 /// 避免使用 pumpAndSettle，因为 CI 上可能存在永不收敛的动画。
@@ -29,15 +29,13 @@ void main() {
       // 用固定尺寸避免 CI 与本地布局差异
       tester.binding.setSurfaceSize(const Size(414, 896));
 
-      SharedPreferences.setMockInitialValues({
-        'app_locale_code': 'zh',
-        'app_theme_mode': 0,
-      });
-      await prefsStorage.init();
-
       appConfig = const EnvConfig();
       final featureRegistry = createAppFeatureRegistry(appConfig.envTag);
       final overrides = [
+        await createTestPrefsOverride({
+          'app_locale_code': 'zh',
+          'app_theme_mode': 0,
+        }),
         ...featureRegistry.providerOverrides,
         ...createAppRouterOverrides(featureRegistry),
         appLocalizationDelegatesProvider.overrideWithValue(
